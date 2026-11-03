@@ -31,9 +31,10 @@ The sample data has the headings, tables and graphs of each module, so the previ
 - run the report, or turn it off on this computer,
 - configure the client,
 - build a sample report,
+- run the [[IT audit]] of a client,
 - check for updates.
 
-The report and the configuration open in their own window to ask for the vault password; their output also appears at the bottom of the Script Manager.
+The report and the configuration open in their own window to ask for the vault password, and the audit to ask for the client and its logins; their output also appears at the bottom of the Script Manager.
 
 ## Graphs
 

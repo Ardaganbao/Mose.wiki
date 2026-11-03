@@ -6,6 +6,7 @@
 - [[Report layout]]
 - [[Running reports]]
 - [[Modules]]
+- [[IT audit]]
 - [[Updates and versions]]
 - [[Troubleshooting]]
 

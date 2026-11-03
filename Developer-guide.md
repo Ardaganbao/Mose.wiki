@@ -22,8 +22,25 @@
 | `Report.ps1` | Runs the modules in the layout order, normalizes their Markdown, writes the report; `-DryRun` uses sample data. |
 | `helper.ps1` | Vault, client configuration, list of modules (`$MoseModules`), default layout, layout and title functions. |
 | `Manager.ps1` | Script Manager window. |
-| `updater.config.json` | `Files` every computer updates, `Modules` updated only where used, `Scripts` run by `Start.ps1`. |
+| `updater.config.json` | `Files` every computer updates, `Modules` updated only where used, `Audit` updated only where audits are run, `Scripts` run by `Start.ps1`. |
 | `Renew-CommvaultToken.ps1` | Weekly Commvault Cloud token renewal. |
+| `Audit.ps1` | The [[IT audit]]: runs its parts, sorts their findings, writes the audit and its JSON. |
+| `AuditNetwork.ps1`, `AuditAD.ps1`, `AuditM365.ps1`, `AuditDomain.ps1` | The parts of the audit. |
+| `AuditCommon.ps1` | Helpers of the parts: findings, tables, web page reader, download cache, end of Windows support. |
+
+## Audit parts
+
+A part of the [[IT audit]] is a script that dot-sources `AuditCommon.ps1` and writes:
+
+- Markdown strings for its section, with `###` headings (`Audit.ps1` adds the `##` title of the part);
+- findings: `New-AuditFinding -Severity High|Medium|Low|Info -Area <part> -Finding <what is wrong> -Recommendation <what to do>`;
+- its data: `New-AuditData -Name <part> -Value <object>`, saved in the JSON.
+
+To add a check, add a finding where the part has the data. To add a part, call it from `Audit.ps1` (`Invoke-AuditPart`) and add it to `Audit` in `updater.config.json`. A part must never read or write a password.
+
+When Windows support ends is in `Get-WindowsSupportEnd` (`AuditCommon.ps1`): add each new Windows 11 version to `$windowsSupportEnds` when Microsoft publishes its dates.
+
+Windows PowerShell 5.1 reads the scripts: keep them ASCII, and don't write `Key = if (...) { }` in a multi-line hashtable (5.1 cannot parse it when another key follows): write `Key = $(if (...) { })`, or set a variable first when the value can be an empty list, which `$(...)` turns into `$null`.
 
 ## Add a module
 
