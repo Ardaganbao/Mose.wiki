@@ -1,6 +1,6 @@
 # IT audit
 
-The IT audit documents a client from nothing, for example a new client: its network and devices, Active Directory, Microsoft 365 and Internet domains, with what to fix first. It is independent of the monthly report: no configuration, no vault, nothing to enter beforehand.
+The IT audit documents a client from nothing, for example a new client: its network and devices, Active Directory, the Windows servers and computers, Microsoft 365 and Internet domains, with what to fix first and a first network diagram. It is independent of the monthly report: no configuration, no vault, nothing to enter beforehand.
 
 > The audit is on the `audit` branch until it is merged into `main`. To try it from there:
 >
@@ -18,51 +18,64 @@ cd $HOME\Mose
 .\Start.ps1 -Audit                                   # update, then audit: asks for the client and the logins
 .\Audit.ps1 -Client Contoso -Domain contoso.be       # the same without updating
 .\Audit.ps1 -Client Contoso -Subnet 192.0.2.0/24 -ADServer 192.0.2.10 -Skip Microsoft365
+.\Audit.ps1 -Client Contoso -AddSubnet 10.0.20.0/24, 10.0.30.0/24 -Skip SpeedTest
 ```
 
 Or click **IT audit** in the Script Manager. The first `-Audit` downloads the audit scripts; later runs of `Start.ps1` keep them up to date.
 
-The audit asks only what it cannot find itself:
+The audit asks only what it cannot find itself, in this order:
 
 1. The client name: the title and file name of the audit.
-2. A domain account, when this computer is not in the client's domain: it offers the domain controllers the network scan found.
-3. Whether to sign in to Microsoft 365 now, with an administrator account of the client (Global Reader is enough).
-4. Other public domains of the client: those of Active Directory and Microsoft 365 are already added.
+2. The SNMP community of the client's switches, UPS and printers, from the password manager (typed hidden; Enter to try only `public`).
+3. After the network scan, the other networks it saw (a server, camera or guest VLAN behind the firewall): their numbers in the list, `A` for all, other networks such as `10.0.40.0/24` or `10.0.50.10-50`, or Enter for none.
+4. A domain account, when this computer is not in the client's domain: it offers the domain controllers the network scan found.
+5. An administrator account to read the Windows servers and computers found: `DOMAIN\admin`, Enter for the Windows user running the audit (when this computer is in the domain), or `-` to skip.
+6. Whether to sign in to Microsoft 365 now, with an administrator account of the client (Global Reader is enough).
+7. Other public domains of the client: those of Active Directory and Microsoft 365 are already added.
 
 ## What it writes
 
 | File | Holds |
 |---|---|
-| `<Client>_Audit_<yyyy-MM-dd>.md` | The findings first, from High (fix now) to Medium (plan it), Low (worth doing) and Info, each with a recommendation. Then what each part found. Then a checklist of what to complete on site: network diagram, Internet line, UPS, servers, backup, business applications, licences, remote access tools, contacts. Then what ran and what was skipped. |
+| `<Client>_Audit_<yyyy-MM-dd>.md` | The findings first, from High (fix now) to Medium (plan it), Low (worth doing) and Info, each with a recommendation. Then what each part found. Then a checklist of what is left to complete on site: each item says what the audit already read, and where. Then what ran and what was skipped. |
 | `<Client>_Audit_<yyyy-MM-dd>.json` | Everything read, for the client's documentation or to compare with the next audit. |
+| `<Client>_Audit_<yyyy-MM-dd>.drawio` | A first network diagram, to complete on site in draw.io (diagrams.net, or the Draw.io Integration of VS Code): the Internet, the routers before it, the firewall, then each network scanned with its devices (computers and phones counted), and the links the switches told. |
 
-Both are written next to the scripts (or in `-OutputPath`) and opened in Notepad (unless `-NoOpen`). They describe the client's network: git ignores them, keep them with the client's documentation. The audit never reads or writes a password: logins go to the password manager.
+They are written next to the scripts (or in `-OutputPath`), and the audit opens in Notepad (unless `-NoOpen`). They describe the client's network: git ignores them, keep them with the client's documentation. The audit never reads or writes a password: logins go to the password manager.
 
 ## What it reads
 
 | Part | Script | Needs | Reads |
 |---|---|---|---|
-| Network | `AuditNetwork.ps1` | Nothing | This computer's IP settings, DHCP and DNS servers, Wi-Fi (connected and in range), the public address and its provider. Then every address of its networks, or of `-Subnet`: ping, ARP, 37 common TCP ports, DNS and NetBIOS names, MAC vendor, SNMP with the community `public`, the title and certificate of web pages. From those, the type of each device: firewall, switch, access point, NAS, printer, UPS, iLO/iDRAC, hypervisor, Windows computer... and the address of its management page. |
+| Network | `AuditNetwork.ps1` | Nothing (an SNMP community makes devices tell more) | This computer's IP settings, DHCP and DNS servers, Wi-Fi (connected and in range). The Internet line: public address and provider (and whether its name says fixed or dynamic), the routers on the way to the Internet (a provider's router in front of the firewall, CGNAT), a speed test. Then every address of its networks (or of `-Subnet`), of `-AddSubnet` and of the networks picked after the scan: ping, ARP, 42 common TCP ports, DNS and NetBIOS names, MAC vendor, UPnP and WS-Discovery, SNMP, the title and certificate of web pages. From those, the type of each device (firewall, switch, access point, NAS, printer, UPS, camera, IP phone, iLO/iDRAC, hypervisor, Windows computer...) and the address of its management page; from SNMP and UPnP the models, serial numbers and firmware, a UPS's battery and replacement date, a printer's page count, a switch's VLANs and neighbours (LLDP, CDP), a router's own networks. |
 | Active Directory | `AuditAD.ps1` | Any domain account | The domain and its controllers, functional level, password policy, privileged groups (with nested members), users (last logon, password age, risky flags), computers and the end of support of their Windows, LAPS, group policies, Recycle Bin, Entra Connect. |
+| Servers and computers | `AuditInventory.ps1` | An administrator account of the computers | The Windows computers Active Directory used in the last 90 days, and those of the scan it doesn't know: model and serial number, processor, memory, disks (and their health) and free space, Windows and its support, its licence (type, activation, last 5 characters of the key), server roles, last update installed and last restart, user logged on, other members of the Administrators group, antivirus (and Defender's signatures), BitLocker, and the remote access, RMM, backup, database and UPS software in the services. For servers also the software installed (not Microsoft's: the business applications are among it), the SQL Server instances and their end of support, and a UPS on USB. |
 | Microsoft 365 | `AuditM365.ps1` | An administrator signs in | The tenant and its domains, licences (bought, assigned, free), users with their licences, MFA methods, last sign-in and roles, security defaults, Conditional Access, devices in Entra ID. |
 | Domains and e-mail | `AuditDomain.ps1` | Nothing | The registrar (RDAP, or WHOIS for `.be` and `.eu`), name servers, mail provider, SPF, DKIM, DMARC, the Microsoft 365 tenant and how its users sign in, and the website's certificate, HTTPS redirect, hosting and WordPress version. |
 
-Each part also runs alone and shows its Markdown and findings, e.g. `.\AuditDomain.ps1 -Domain contoso.be`.
+Each part also runs alone and shows its Markdown and findings, e.g. `.\AuditDomain.ps1 -Domain contoso.be` or `.\AuditInventory.ps1 -Computer SRV01, SRV02`.
 
 | Option | Does |
 |---|---|
-| `-Skip Network,Microsoft365` | Leaves parts out: `Network`, `ActiveDirectory`, `Microsoft365`, `Domains`. |
+| `-Skip Network,Microsoft365` | Leaves parts out: `Network`, `SpeedTest` (only the speed test), `ActiveDirectory`, `Inventory` (the servers and computers), `Microsoft365`, `Domains`. |
 | `-Subnet 192.0.2.0/24,192.0.2.10-50` | Scans these networks, ranges or addresses instead of this computer's. |
+| `-AddSubnet 10.0.20.0/24` | Scans these networks as well; the question after the scan is then not asked. |
+| `-SnmpCommunity <community>` | Tries this SNMP community after `public`, instead of asking for it. |
 | `-ADServer`, `-ADCredential` | Reads Active Directory from this domain controller, with this account. |
+| `-AdminCredential` | Reads the servers and computers with this administrator account, instead of asking for it. |
 | `-Tenant contoso.be` | Signs in to this Microsoft 365 tenant. |
-| `-NonInteractive` | Asks nothing, and skips Microsoft 365, whose sign-in needs someone. |
+| `-NonInteractive` | Asks nothing: skips Microsoft 365, whose sign-in needs someone, and reads the computers as the Windows user running the audit. |
 
 ## Before you run it
 
-- **Agree on the network scan with the client.** It tries every address and 37 ports of each device: a firewall or intrusion detection may report it. A network of more than 1024 addresses is reduced to the /24 of this computer and of its gateway, unless `-Subnet` names it.
+- **Agree on the network scan with the client.** It tries every address and 42 ports of each device: a firewall or intrusion detection may report it. A network of more than 1024 addresses is reduced to the /24 of this computer and of its gateway, unless `-Subnet` or `-AddSubnet` names it; at most a /16 at a time.
+- **Other networks**: behind a router there is no ARP, so a device is found by ping or a common port, and shows no MAC vendor (SNMP and UPnP tell its maker instead). The networks offered after the scan come from this computer's routes, its DNS and DHCP servers elsewhere, a router's own networks over SNMP, and the routers on the way to the Internet.
+- **SNMP community**: tried after `public`, kept in memory only and never written. The audit says only whether a device answered `public`, which is a finding.
+- **Speed test**: LibreSpeed's open-source `librespeed-cli`, downloaded once into `audit-cache` and checked against its SHA-256 before each run (a changed copy is deleted, not run). It uses the Internet line for about 30 seconds and shares no result. It measures from this computer: over Wi-Fi or a 100 Mbit/s port it measures that link. `-Skip SpeedTest` leaves it out.
+- **Servers and computers**: only those that are on are read; the others are listed as not read, with why. WinRM is used where it answers; TrustedHosts is not changed, so a computer given by its address, or read from a computer outside the domain, is read over DCOM (RPC through its firewall). Nothing is changed on them.
 - **Microsoft 365**: the audit uses the module `Microsoft.Graph.Authentication` and offers to install it. The first time in a tenant, a Global Administrator consents to the read permissions of Microsoft Graph Command Line Tools. The sign-in stays in the audit's PowerShell process and ends with it, so the next client's audit cannot use it. Without Entra ID P1, the last sign-in and Conditional Access cannot be read, and the MFA methods are read user by user (the first 300 enabled users).
 - **Wi-Fi in range**: Windows 11 hides it from the audit unless location services are allowed for desktop apps (Settings > Privacy & security > Location).
 - **DNS** is asked of 1.1.1.1 for the public answers, or of this computer's DNS when port 53 is blocked.
-- The MAC vendors (Wireshark's list) and Microsoft's licence names are downloaded once into `audit-cache` next to the scripts.
+- The MAC vendors (Wireshark's list), Microsoft's licence names and the speed test are downloaded once into `audit-cache` next to the scripts.
 
-See also [[Troubleshooting]] and, to add a check, the [[Developer guide]].
+See also [[Troubleshooting]] and, to add a check or test the audit, the [[Developer guide]].

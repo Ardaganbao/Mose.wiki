@@ -24,9 +24,10 @@
 | `Manager.ps1` | Script Manager window. |
 | `updater.config.json` | `Files` every computer updates, `Modules` updated only where used, `Audit` updated only where audits are run, `Scripts` run by `Start.ps1`. |
 | `Renew-CommvaultToken.ps1` | Weekly Commvault Cloud token renewal. |
-| `Audit.ps1` | The [[IT audit]]: runs its parts, sorts their findings, writes the audit and its JSON. |
-| `AuditNetwork.ps1`, `AuditAD.ps1`, `AuditM365.ps1`, `AuditDomain.ps1` | The parts of the audit. |
-| `AuditCommon.ps1` | Helpers of the parts: findings, tables, web page reader, download cache, end of Windows support. |
+| `Audit.ps1` | The [[IT audit]]: asks its questions, runs its parts, sorts their findings, writes the audit, its JSON and the checklist of what is left. |
+| `AuditNetwork.ps1`, `AuditAD.ps1`, `AuditInventory.ps1`, `AuditM365.ps1`, `AuditDomain.ps1` | The parts of the audit. `AuditNetwork.ps1` also holds its SNMP client, UPnP and WS-Discovery, and the diagram writer. |
+| `AuditCommon.ps1` | Helpers of the parts: findings, tables, web page reader, download cache, checked tool download, TCP port test, end of Windows support. |
+| `tests\Test-Audit.ps1`, `tests\FakeSnmpAgent.ps1` | The tests of the audit (see below). Not copied to the client computers. |
 
 ## Audit parts
 
@@ -38,9 +39,24 @@ A part of the [[IT audit]] is a script that dot-sources `AuditCommon.ps1` and wr
 
 To add a check, add a finding where the part has the data. To add a part, call it from `Audit.ps1` (`Invoke-AuditPart`) and add it to `Audit` in `updater.config.json`. A part must never read or write a password.
 
-When Windows support ends is in `Get-WindowsSupportEnd` (`AuditCommon.ps1`): add each new Windows 11 version to `$windowsSupportEnds` when Microsoft publishes its dates.
+When Windows support ends is in `Get-WindowsSupportEnd` (`AuditCommon.ps1`): add each new Windows 11 version to `$windowsSupportEnds` when Microsoft publishes its dates. SQL Server's are in `$sqlVersions` (`AuditInventory.ps1`).
 
-Windows PowerShell 5.1 reads the scripts: keep them ASCII, and don't write `Key = if (...) { }` in a multi-line hashtable (5.1 cannot parse it when another key follows): write `Key = $(if (...) { })`, or set a variable first when the value can be an empty list, which `$(...)` turns into `$null`.
+The speed test is a pinned version of `librespeed-cli`: to move to a new one, change the version and both SHA-256 in `$speedTest` (`AuditNetwork.ps1`); the zip's is in the release's `checksums.txt`, the program's is that of `librespeed-cli.exe` in the zip.
+
+Windows PowerShell 5.1 reads the scripts: keep them ASCII, and don't write `Key = if (...) { }` in a multi-line hashtable (5.1 cannot parse it when another key follows): write `Key = $(if (...) { })`, or set a variable first when the value can be an empty list, which `$(...)` turns into `$null`. Windows PowerShell also gives a JSON list from `ConvertFrom-Json` as one object: `| ForEach-Object { $_ }` takes its items out.
+
+## Test the audit
+
+After a change, run from the repository:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Audit.ps1              # about 2 minutes
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Audit.ps1 -RunSpeedTest  # and the speed test
+```
+
+It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNMP device on 127.0.0.1 (an APC UPS with VLANs and an LLDP neighbour); a UPnP description and a WS-Discovery camera are faked on 127.0.0.1 too; the scans cover this computer's own address and 127.0.0.1, and the inventory reads this computer. It checks the SNMP encoding against known bytes, what each part reads from the fakes, the device types, the other networks offered, the diagram and the speed test's checked download. Then it runs the full audit twice in a PowerShell of its own, in strict mode as `Start.ps1` runs it, answering each of its questions: an unexpected question fails the test, and no Microsoft 365 sign-in is ever tried. The second run has a stand-in Active Directory whose computer the inventory is asked to read. It ends with the checks passed and failed; `-Keep` keeps the audits it wrote.
+
+When you add a question to the audit, add its answer to the two runs in `Test-Audit.ps1`. What fakes cannot show (real switches and UPS, WinRM to servers, a tenant) is listed in `TESTING.md` of the repository, to check on a real client network.
 
 ## Add a module
 

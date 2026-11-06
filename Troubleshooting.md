@@ -15,7 +15,12 @@
 | Audit: Active Directory `could not be read: The server is not operational` | The domain controller cannot be reached over LDAP (port 389), or its name does not resolve: give its IP address with `-ADServer`. |
 | Audit: Microsoft 365 sign-in asks for admin approval | The first time in a tenant, a Global Administrator signs in and consents for the organisation; after that, a Global Reader is enough. |
 | Audit: no Wi-Fi networks in range | Allow location services for desktop apps (Settings > Privacy & security > Location), then run the audit again. |
-| Audit: few devices found | Devices that answer neither ping, ARP nor a common port are not seen, e.g. on another VLAN: add their network with `-Subnet`. |
+| Audit: few devices found | Devices that answer neither ping, ARP nor a common port are not seen, e.g. on another VLAN: pick their network when the audit asks after the scan, or give it with `-AddSubnet`. |
+| Audit: switches, UPS or printers without a model | They don't answer SNMP with `public`: give the client's community when the audit asks (or `-SnmpCommunity`), or SNMP is off on them. |
+| Audit: a computer `not read: access denied for this account` | The account is not an administrator of that computer: use one that is (a domain administrator, or its local administrator). |
+| Audit: a computer `not read: no answer on WinRM (5985) or RPC (135)` | It is off, or its firewall blocks both. On a server, `Enable-PSRemoting` opens WinRM; on a computer, the "Windows Management Instrumentation" firewall rule opens DCOM. |
+| Audit: a computer `not read: DCOM blocked by its firewall` | RPC answered but not the ports after it: allow the "Windows Management Instrumentation" firewall rule, or read it over WinRM by its name from a computer in the domain. |
+| Audit: `librespeed-cli-... could not be used` | The download failed, or the antivirus removed or changed the program: allow `audit-cache\librespeed-cli-<version>\librespeed-cli.exe`, or leave the speed test out with `-Skip SpeedTest`. |
 
 ## Checking the layout without the servers
 

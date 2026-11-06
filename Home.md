@@ -2,7 +2,7 @@
 
 MOSE builds the monthly infrastructure report of a client: the health of its servers, virtualization, storage and backups, in one Markdown file.
 
-It also audits a client from nothing, for example a new client: its network, Active Directory, Microsoft 365 and domains, with what to fix first ([[IT audit]]).
+It also audits a client from nothing, for example a new client: its network, Active Directory, servers and computers, Microsoft 365 and domains, with what to fix first and a first network diagram ([[IT audit]]).
 
 The same scripts serve every client. Each computer that runs reports is configured once for its client, and everything about that client (name, servers, logins, API tokens, report layout) stays in the Windows user's SecretStore vault on that computer, never in this repository.
 
