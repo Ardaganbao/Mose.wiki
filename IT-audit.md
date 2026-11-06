@@ -19,7 +19,10 @@ cd $HOME\Mose
 .\Audit.ps1 -Client Contoso -Domain contoso.be       # the same without updating
 .\Audit.ps1 -Client Contoso -Subnet 192.0.2.0/24 -ADServer 192.0.2.10 -Skip Microsoft365
 .\Audit.ps1 -Client Contoso -AddSubnet 10.0.20.0/24, 10.0.30.0/24 -Skip SpeedTest
+.\Start.ps1 -Audit -AddSubnet 10.0.20.0/24 -Skip SpeedTest   # the audit's options also work after -Audit
 ```
+
+The speed test runs unless `-Skip SpeedTest`: there is no option to turn it on.
 
 Or click **IT audit** in the Script Manager. The first `-Audit` downloads the audit scripts; later runs of `Start.ps1` keep them up to date.
 

@@ -50,11 +50,21 @@ Windows PowerShell 5.1 reads the scripts: keep them ASCII, and don't write `Key 
 After a change, run from the repository:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Audit.ps1              # about 2 minutes
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Audit.ps1              # about 3 minutes
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Audit.ps1 -RunSpeedTest  # and the speed test
 ```
 
-It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNMP device on 127.0.0.1 (an APC UPS with VLANs and an LLDP neighbour); a UPnP description and a WS-Discovery camera are faked on 127.0.0.1 too; the scans cover this computer's own address and 127.0.0.1, and the inventory reads this computer. It checks the SNMP encoding against known bytes, what each part reads from the fakes, the device types, the other networks offered, the diagram and the speed test's checked download. Then it runs the full audit twice in a PowerShell of its own, in strict mode as `Start.ps1` runs it, answering each of its questions: an unexpected question fails the test, and no Microsoft 365 sign-in is ever tried. The second run has a stand-in Active Directory whose computer the inventory is asked to read. It ends with the checks passed and failed; `-Keep` keeps the audits it wrote.
+It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNMP device on 127.0.0.1 (an APC UPS with VLANs and an LLDP neighbour); a UPnP description and a WS-Discovery camera are faked on 127.0.0.1 too; the scans cover this computer's own address and 127.0.0.1, and the inventory reads this computer. It checks:
+
+- the SNMP encoding against known bytes, what each part reads from the fakes, the device types, the other networks offered, the diagram and the speed test's checked download;
+- why a computer was not read, from the errors of English, French, Dutch and German Windows;
+- that `Start.ps1` gives the audit its options, and refuses them without `-Audit`;
+- the update from GitHub into a new folder (`-Branch`, by default the branch of the repository; `-SkipGitHub` leaves it out): the files of every computer, then the audit scripts with `-Audit`;
+- the **IT audit** button of the Script Manager, its window opened out of sight: the script it starts, in its own window;
+- the findings of made-up servers and computers (no antivirus, old updates and signatures, a full or failing disk, a laptop without BitLocker, Windows not activated, a user as local administrator, two remote access tools, no backup, old SQL Server), and of made-up routes to the Internet (double NAT, CGNAT, no answer);
+- then the full audit, twice, in a PowerShell of its own, in strict mode as `Start.ps1` runs it, answering each of its questions: an unexpected question fails the test, and no Microsoft 365 sign-in is ever tried. The second run has a stand-in Active Directory whose computer the inventory is asked to read.
+
+It ends with the checks passed and failed; `-Keep` keeps the audits it wrote. The tests that need a script changed (the made-up computers, the routes, the Script Manager) patch a copy of it, and stop if the script no longer has the text they replace: update the test with the script.
 
 When you add a question to the audit, add its answer to the two runs in `Test-Audit.ps1`. What fakes cannot show (real switches and UPS, WinRM to servers, a tenant) is listed in `TESTING.md` of the repository, to check on a real client network.
 
