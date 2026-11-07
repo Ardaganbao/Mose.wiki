@@ -34,6 +34,12 @@ Or click **IT audit** in the Script Manager, which opens the audit window. The f
 
 Like the Keeper window: every answer is entered first (client and folder, the parts to run, the networks and whether to scan the other networks seen, the SNMP community, the domain controller, a domain account and an administrator account, the Microsoft 365 tenant, the public domains), then **Run the audit**. The audit runs in the background and asks nothing more: its messages go to the window's log, its progress to the status line, **Stop** stops it, and once it is done **Open the audit**, **Open the diagram** and **Open the folder**. Options given with `-Gui` (e.g. `-Client Contoso -AddSubnet 10.0.20.0/24`) fill the window in. Nothing typed there is saved. Microsoft 365's sign-in window opens during the audit, perhaps behind the audit window; when the Graph module is missing, the window offers to install it first.
 
+### The on-site checklist
+
+The window's second tab, **On-site checklist**, shows the "To complete on site" list of an audit: the one just run, another one of the folder, or one found with **Browse...** (to come back to it on site, another day). Tick each item **Done** or **Skip** (not for this client), and write a **Note**. Each change is saved in the audit at once: a done item becomes `- [x]`, a skipped one is struck through with `(skipped)`, and its note goes on a line under it, so the audit you hand over says what was done. **Hide what is done or skipped** only hides them in the window; the counts say how many are done, skipped and left.
+
+Close the audit in Notepad before ticking in the window: saving it in Notepad afterwards would write back the old list.
+
 The audit asks only what it cannot find itself, in this order:
 
 1. The client name: the title and file name of the audit.
