@@ -14,6 +14,7 @@
 | Audit: `A parameter cannot be found that matches parameter name 'Audit'` | This `Start.ps1` is older than the audit: `.\Start.ps1 -UpdateOnly` first (with `-Version audit` while the audit is on its branch). |
 | Audit: `A parameter cannot be found that matches parameter name 'AddSubnet'` (or `Skip`, `Client`...) with `.\Start.ps1 -Audit` | This `Start.ps1` is older than the audit's options: `.\Start.ps1 -UpdateOnly` first (with `-Version audit` while the audit is on its branch), or run `.\Audit.ps1` with the same options. |
 | `-AddSubnet is an option of the IT audit: add -Audit` | The audit's options only go with `-Audit`: `.\Start.ps1 -Audit -AddSubnet ...`. |
+| Audit window: Microsoft 365 seems to wait | Its sign-in window may have opened behind the audit window, or behind the PowerShell window: look in the taskbar. |
 | Audit: Active Directory `could not be read: The server is not operational` | The domain controller cannot be reached over LDAP (port 389), or its name does not resolve: give its IP address with `-ADServer`. |
 | Audit: Microsoft 365 sign-in asks for admin approval | The first time in a tenant, a Global Administrator signs in and consents for the organisation; after that, a Global Reader is enough. |
 | Audit: no Wi-Fi networks in range | Allow location services for desktop apps (Settings > Privacy & security > Location), then run the audit again. |

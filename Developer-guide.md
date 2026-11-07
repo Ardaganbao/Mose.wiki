@@ -26,6 +26,7 @@
 | `Renew-CommvaultToken.ps1` | Weekly Commvault Cloud token renewal. |
 | `Audit.ps1` | The [[IT audit]]: asks its questions, runs its parts, sorts their findings, writes the audit, its JSON and the checklist of what is left. |
 | `AuditNetwork.ps1`, `AuditAD.ps1`, `AuditInventory.ps1`, `AuditM365.ps1`, `AuditDomain.ps1` | The parts of the audit. `AuditNetwork.ps1` also holds its SNMP client, UPnP and WS-Discovery, and the diagram writer. |
+| `AuditWindow.ps1` | The audit window (`Audit.ps1 -Gui`): its answers become the options of `Audit.ps1`, which runs in a runspace of the window with `-NonInteractive`; the window shows its Information, Warning, Error and Progress streams. |
 | `AuditCommon.ps1` | Helpers of the parts: findings, tables, web page reader, download cache, checked tool download, TCP port test, end of Windows support. |
 | `tests\Test-Audit.ps1`, `tests\FakeSnmpAgent.ps1` | The tests of the audit (see below). Not copied to the client computers. |
 
@@ -61,6 +62,8 @@ It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNM
 - that `Start.ps1` gives the audit its options, and refuses them without `-Audit`;
 - the update from GitHub into a new folder (`-Branch`, by default the branch of the repository; `-SkipGitHub` leaves it out): the files of every computer, then the audit scripts with `-Audit`;
 - the **IT audit** button of the Script Manager, its window opened out of sight: the script it starts, in its own window;
+- the audit window, opened out of sight and filled in by the test: what it refuses, the options it gives a stand-in `Audit.ps1`, its log, status and buttons; then the real audit run from it (the network part, of this computer's address);
+- the other networks seen, scanned without a question (`-ScanOtherNetworks`);
 - the findings of made-up servers and computers (no antivirus, old updates and signatures, a full or failing disk, a laptop without BitLocker, Windows not activated, a user as local administrator, two remote access tools, no backup, old SQL Server), and of made-up routes to the Internet (double NAT, CGNAT, no answer);
 - then the full audit, twice, in a PowerShell of its own, in strict mode as `Start.ps1` runs it, answering each of its questions: an unexpected question fails the test, and no Microsoft 365 sign-in is ever tried. The second run has a stand-in Active Directory whose computer the inventory is asked to read.
 

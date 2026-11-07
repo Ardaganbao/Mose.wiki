@@ -24,7 +24,15 @@ cd $HOME\Mose
 
 The speed test runs unless `-Skip SpeedTest`: there is no option to turn it on.
 
-Or click **IT audit** in the Script Manager. The first `-Audit` downloads the audit scripts; later runs of `Start.ps1` keep them up to date.
+Or click **IT audit** in the Script Manager, which opens the audit window. The first `-Audit` downloads the audit scripts; later runs of `Start.ps1` keep them up to date.
+
+### In a window
+
+```powershell
+.\Start.ps1 -Audit -Gui
+```
+
+Like the Keeper window: every answer is entered first (client and folder, the parts to run, the networks and whether to scan the other networks seen, the SNMP community, the domain controller, a domain account and an administrator account, the Microsoft 365 tenant, the public domains), then **Run the audit**. The audit runs in the background and asks nothing more: its messages go to the window's log, its progress to the status line, **Stop** stops it, and once it is done **Open the audit**, **Open the diagram** and **Open the folder**. Options given with `-Gui` (e.g. `-Client Contoso -AddSubnet 10.0.20.0/24`) fill the window in. Nothing typed there is saved. Microsoft 365's sign-in window opens during the audit, perhaps behind the audit window; when the Graph module is missing, the window offers to install it first.
 
 The audit asks only what it cannot find itself, in this order:
 
@@ -68,6 +76,9 @@ Each part also runs alone and shows its Markdown and findings, e.g. `.\AuditDoma
 | `-AdminCredential` | Reads the servers and computers with this administrator account, instead of asking for it. |
 | `-Tenant contoso.be` | Signs in to this Microsoft 365 tenant. |
 | `-NonInteractive` | Asks nothing: skips Microsoft 365, whose sign-in needs someone, and reads the computers as the Windows user running the audit. |
+| `-ScanOtherNetworks` | After the scan, scans the other networks seen (those of at most 1024 addresses) instead of asking which ones. |
+| `-Microsoft365` | Signs in to Microsoft 365 without asking first, also with `-NonInteractive`. |
+| `-Gui` | Opens the audit window, filled in with the other options given. |
 
 ## Before you run it
 
