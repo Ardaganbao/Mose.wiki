@@ -23,6 +23,8 @@ Release candidates are git tags, e.g. `v1.0.0-rc.2`, listed under **Tags** on Gi
 
 `Start.ps1` makes the folder identical to GitHub: a script edited on the computer is replaced by the GitHub version on the next run. To try a change before it is pushed, run with `-SkipUpdate`.
 
+Except in a git clone of the repository (a folder with `.git`, such as a developer's): there `Start.ps1` only downloads the files that are missing, e.g. a module just added to the configuration, and git updates the others (`git pull`, or Sync in VS Code), so commits and changes not yet pushed stay.
+
 Going back to an older version replaces the files that changed, but does not delete files that only newer versions have.
 
 ## When GitHub cannot be reached

@@ -2,7 +2,7 @@
 
 | Problem | What to do |
 |---|---|
-| A menu option or a change is missing after `.\Start.ps1` | `Start.ps1` replaced a local change with the GitHub version. Push the change, or run with `-SkipUpdate`. See [[Updates and versions]]. |
+| A menu option or a change is missing after `.\Start.ps1` | `Start.ps1` replaced a local change with the GitHub version. Push the change, or run with `-SkipUpdate`. See [[Updates and versions]]. In a git clone, a `Start.ps1` of 2026-11-09 or later replaces nothing; with an older one, `git restore <file>` brings back what was committed. |
 | Scripts are blocked from running | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `Could not unlock SecretStore vault` | Wrong vault password. Without it, the logins cannot be read: reset the vault and configure the client again. |
 | `Secret '...' is not a saved login` | Run `.\Start.ps1 -Configure`, remove the server and add it again. |
