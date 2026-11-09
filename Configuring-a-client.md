@@ -53,6 +53,23 @@ In the vault `SecretStore1` of the Windows user:
 
 `modules.local.json` lists the module scripts the client uses (file names only), so `Start.ps1` downloads only those without opening the vault.
 
+## Several clients on one computer
+
+A technician's laptop can keep several clients, each in a client vault of its own. Add `-MultiClientMode`:
+
+```powershell
+.\Start.ps1 -MultiClientMode              # pick a client vault, then its report
+.\Start.ps1 -MultiClientMode -Configure   # pick a client vault, then its configuration
+.\Start.ps1 -MultiClientMode -DryRun      # also with -DebugLog, -Only and -Choose
+```
+
+After the vault password, it lists the client vaults found, with their client, and `N` for a new empty one (named for example after the client: letters, digits, spaces, `.`, `_`, `-`). A new one is empty until its configuration is saved; its report starts with its configuration. The choice holds for that run only.
+
+- `(default)` is the client vault of a computer with one client: `MOSE:Config` and `MOSE:<module>:<server>`, used without `-MultiClientMode` and by the Script Manager.
+- A named one keeps `MOSE:<name>:Config` and `MOSE:<name>:<module>:<server>`. `P` in the menu lists only the logins and tokens of the client vault in use.
+- All are in `SecretStore1` and share its password: SecretStore keeps one store per Windows user.
+- The modules of every client vault are kept up to date, and the weekly Commvault renewal renews the tokens of all of them.
+
 ## Commvault Cloud tokens
 
 Commvault Cloud deletes a token chain that is not renewed for 14 days. Register the weekly renewal once, from the install folder:

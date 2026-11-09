@@ -9,6 +9,8 @@
 | A section says `Collection failed: ...` | That server could not be reached or refused the login; the rest of the report is still built. Check the address, the account and the firewall (ports on [[Modules]]). |
 | Hyper-V: `WinRM` or `TrustedHosts` error | On the host: `Enable-PSRemoting`. On this computer, for an IP address or a host outside the domain: `Set-Item WSMan:\localhost\Client\TrustedHosts -Value <host> -Concatenate` (as administrator). |
 | Commvault Cloud: token refused | The token chain expired (not renewed within 14 days). Enter new tokens in the configuration, then register the weekly renewal: `.\Renew-CommvaultToken.ps1 -Register`. |
+| `A parameter cannot be found that matches parameter name 'MultiClientMode'` | This `Start.ps1` is older than the client vaults: `.\Start.ps1 -UpdateOnly` first. |
+| `-MultiClientMode goes with the report ... and with -Configure` | It picks the client vault of a report or a configuration: not with `-Gui`, `-Keeper` or `-UpdateOnly`. The Script Manager uses the default client vault. |
 | `Module script was not found` | `.\Start.ps1 -UpdateOnly` downloads the modules of the client. |
 | A table shows as plain text in the report | Report it with the module name: the report repairs table headers and spacing, so it is probably a new case. |
 | Audit: `A parameter cannot be found that matches parameter name 'Audit'` | This `Start.ps1` is older than the audit: `.\Start.ps1 -UpdateOnly` first (with `-Version audit` while the audit is on its branch). |
