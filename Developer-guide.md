@@ -38,7 +38,7 @@ A part of the [[IT audit]] is a script that dot-sources `AuditCommon.ps1` and wr
 - findings: `New-AuditFinding -Severity High|Medium|Low|Info -Area <part> -Finding <what is wrong> -Recommendation <what to do>`;
 - its data: `New-AuditData -Name <part> -Value <object>`, saved in the JSON.
 
-To add a check, add a finding where the part has the data. To add a part, call it from `Audit.ps1` (`Invoke-AuditPart`) and add it to `Audit` in `updater.config.json`. A part must never read or write a password.
+To add a check, add a finding where the part has the data. A part that uses a module able to end PowerShell, as the Graph module does when its sign-in times out, runs with `Invoke-AuditPart -OwnProcess` in a PowerShell of its own: its lines are shown as they come, and its output comes back serialized; it must not ask questions there. To add a part, call it from `Audit.ps1` (`Invoke-AuditPart`) and add it to `Audit` in `updater.config.json`. A part must never read or write a password.
 
 When Windows support ends is in `Get-WindowsSupportEnd` (`AuditCommon.ps1`): add each new Windows 11 version to `$windowsSupportEnds` when Microsoft publishes its dates. SQL Server's are in `$sqlVersions` (`AuditInventory.ps1`).
 
@@ -59,7 +59,7 @@ It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNM
 
 - the SNMP encoding against known bytes, what each part reads from the fakes, the device types, the other networks offered, the diagram and the speed test's checked download;
 - why a computer was not read, from the errors of English, French, Dutch and German Windows;
-- why the Microsoft 365 sign-in failed, from the AADSTS codes of Entra ID (`Format-SignInError` in `AuditM365.ps1`); and, with a stand-in sign-in that refuses a partner account, the tenant asked and the refusal explained in the audit;
+- why the Microsoft 365 sign-in failed, from the AADSTS codes of Entra ID (`Format-SignInError` in `AuditM365.ps1`); then, in the PowerShell of its own where the audit runs that part, a sign-in refusing a partner account (the tenant asked, the refusal explained) and one ending that PowerShell (the audit still written, saying why). A stand-in of the Graph module (`$env:MOSE_TEST_SIGN_IN` picks how it fails), first in the module path of every PowerShell the tests start, keeps any test from signing in to a tenant: the tests stop if a PowerShell they start loads another one;
 - that `Start.ps1` gives the audit its options, and refuses them without `-Audit`;
 - the update from GitHub into a new folder (`-Branch`, by default the branch of the repository; `-SkipGitHub` leaves it out): the files of every computer, then the audit scripts with `-Audit`;
 - the **IT audit** button of the Script Manager, its window opened out of sight: the script it starts, in its own window;
