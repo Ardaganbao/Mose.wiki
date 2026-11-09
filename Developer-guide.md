@@ -59,6 +59,7 @@ It scans no other device of the network. `tests\FakeSnmpAgent.ps1` is a fake SNM
 
 - the SNMP encoding against known bytes, what each part reads from the fakes, the device types, the other networks offered, the diagram and the speed test's checked download;
 - why a computer was not read, from the errors of English, French, Dutch and German Windows;
+- why the Microsoft 365 sign-in failed, from the AADSTS codes of Entra ID (`Format-SignInError` in `AuditM365.ps1`); and, with a stand-in sign-in that refuses a partner account, the tenant asked and the refusal explained in the audit;
 - that `Start.ps1` gives the audit its options, and refuses them without `-Audit`;
 - the update from GitHub into a new folder (`-Branch`, by default the branch of the repository; `-SkipGitHub` leaves it out): the files of every computer, then the audit scripts with `-Audit`;
 - the **IT audit** button of the Script Manager, its window opened out of sight: the script it starts, in its own window;
