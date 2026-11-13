@@ -15,28 +15,33 @@ Plug a computer with MOSE into the client's network, then:
 
 ```powershell
 cd $HOME\Mose
-.\Start.ps1 -Audit                                   # update, then audit: asks for the client and the logins
-.\Audit.ps1 -Client Contoso -Domain contoso.be       # the same without updating
+.\Start.ps1 -Audit                                   # update, then audit in a window (the default): the client and logins are entered there
+.\Start.ps1 -Audit -Console                          # the same in the terminal instead of the window
+.\Audit.ps1 -Client Contoso -Domain contoso.be       # the same without updating (Audit.ps1 is the terminal version; -Gui for the window)
 .\Audit.ps1 -Client Contoso -Subnet 192.0.2.0/24 -ADServer 192.0.2.10 -Skip Microsoft365
 .\Audit.ps1 -Client Contoso -AddSubnet 10.0.20.0/24, 10.0.30.0/24 -Skip SpeedTest
 .\Start.ps1 -Audit -AddSubnet 10.0.20.0/24 -Skip SpeedTest   # the audit's options also work after -Audit
 ```
 
-The speed test runs unless `-Skip SpeedTest`: there is no option to turn it on.
+`.\Start.ps1 -Audit` opens the audit window; add `-Console` to run it in the terminal. The speed test runs unless `-Skip SpeedTest`: there is no option to turn it on.
 
 Or click **IT audit** in the Script Manager, which opens the audit window. The first `-Audit` downloads the audit scripts; later runs of `Start.ps1` keep them up to date.
 
-### In a window
+### In a window (the default)
 
 ```powershell
-.\Start.ps1 -Audit -Gui
+.\Start.ps1 -Audit
 ```
 
-Like the Keeper window: every answer is entered first (client and folder, the parts to run, the networks and whether to scan the other networks seen, the SNMP community, the domain controller, a domain account and an administrator account, the Microsoft 365 tenant, the public domains), then **Run the audit**. The audit runs in the background and asks nothing more: its messages go to the window's log, its progress to the status line, **Stop** stops it, and once it is done **Open the audit**, **Open the diagram** and **Open the folder**. Options given with `-Gui` (e.g. `-Client Contoso -AddSubnet 10.0.20.0/24`) fill the window in. Nothing typed there is saved. Microsoft 365's sign-in window opens during the audit, perhaps behind the audit window; when the Graph module is missing, the window offers to install it first.
+Like the Keeper window: every answer is entered first (client and folder, the parts to run, the networks and whether to scan the other networks seen, the SNMP community, the domain controller, a domain account and an administrator account, the Microsoft 365 tenant, the public domains, and on the **Devices** tab the logins to read iLO/iDRAC/NAS/ESXi... in depth), then **Run the audit**. The audit runs in the background and asks nothing more: its messages go to the window's log, its progress to the status line, **Stop** stops it, and once it is done **Open the audit**, **Open the diagram** and **Open the folder**. Options given with `-Audit` (e.g. `-Client Contoso -AddSubnet 10.0.20.0/24`) fill the window in. Nothing typed there is saved. Microsoft 365's sign-in window opens during the audit, perhaps behind the audit window; when the Graph module is missing, the window offers to install it first.
+
+### Reading devices in depth
+
+After the network scan, a device a MOSE report module knows (iLO, iDRAC, Lenovo BMC/XClarity, Synology NAS, VMware ESXi/vCenter, Veeam) is read in depth with that module, and its report section is added to the audit. In the terminal the audit asks for a login per such device found; in the window the **Devices** tab enters the logins before the run: one row per login, a module, an optional address (empty: every device of that type the scan finds; an address: one device, or a server given by hand), a user and a password. A mix is fine (one iLO login, one NAS login...). Hyper-V, SQL Server and a vCenter by name are added there with an address, since the scan does not surface them. Each module runs in a PowerShell of its own, so a missing component (PowerCLI, the Veeam module) or a crash loses only that device. `-Skip Devices` leaves it out. The logins stay in memory only, never written.
 
 ### The on-site checklist
 
-The window's second tab, **On-site checklist**, shows the "To complete on site" list of an audit: the one just run, another one of the folder, or one found with **Browse...** (to come back to it on site, another day). Tick each item **Done** or **Skip** (not for this client), and write a **Note**. Each change is saved in the audit at once: a done item becomes `- [x]`, a skipped one is struck through with `(skipped)`, and its note goes on a line under it, so the audit you hand over says what was done. **Hide what is done or skipped** only hides them in the window; the counts say how many are done, skipped and left.
+The window's third tab, **On-site checklist**, shows the "To complete on site" list of an audit: the one just run, another one of the folder, or one found with **Browse...** (to come back to it on site, another day). Tick each item **Done** or **Skip** (not for this client), and write a **Note**. Each change is saved in the audit at once: a done item becomes `- [x]`, a skipped one is struck through with `(skipped)`, and its note goes on a line under it, so the audit you hand over says what was done. **Hide what is done or skipped** only hides them in the window; the counts say how many are done, skipped and left.
 
 Close the audit in Notepad before ticking in the window: saving it in Notepad afterwards would write back the old list.
 
@@ -47,8 +52,9 @@ The audit asks only what it cannot find itself, in this order:
 3. After the network scan, the other networks it saw (a server, camera or guest VLAN behind the firewall): their numbers in the list, `A` for all, other networks such as `10.0.40.0/24` or `10.0.50.10-50`, or Enter for none.
 4. A domain account, when this computer is not in the client's domain: it offers the domain controllers the network scan found.
 5. An administrator account to read the Windows servers and computers found: `DOMAIN\admin`, Enter for the Windows user running the audit (when this computer is in the domain), or `-` to skip.
-6. Whether to sign in to Microsoft 365 now, with an administrator account of the client (Global Reader is enough), then its tenant: one of its domains, needed with a partner (CSP) account (Enter for the tenant of the account you sign in with).
-7. Other public domains of the client: those of Active Directory and Microsoft 365 are already added.
+6. For each device found that a module can read in depth (iLO, iDRAC, Lenovo BMC, Synology NAS, ESXi, vCenter, Veeam): a login (`DOMAIN\user` or `user`), or Enter to skip it.
+7. Whether to sign in to Microsoft 365 now, with an administrator account of the client (Global Reader is enough), then its tenant: one of its domains, needed with a partner (CSP) account (Enter for the tenant of the account you sign in with).
+8. Other public domains of the client: those of Active Directory and Microsoft 365 are already added.
 
 ## What it writes
 
@@ -66,6 +72,7 @@ They are written next to the scripts (or in `-OutputPath`), and the audit opens 
 |---|---|---|---|
 | Network | `AuditNetwork.ps1` | Nothing (an SNMP community makes devices tell more) | This computer's IP settings, DHCP and DNS servers, Wi-Fi (connected and in range). The Internet line: public address and provider (and whether its name says fixed or dynamic), the routers on the way to the Internet (a provider's router in front of the firewall, CGNAT), a speed test. Then every address of its networks (or of `-Subnet`), of `-AddSubnet` and of the networks picked after the scan: ping, ARP, 42 common TCP ports, DNS and NetBIOS names, MAC vendor, UPnP and WS-Discovery, SNMP, the title and certificate of web pages. From those, the type of each device (firewall, switch, access point, NAS, printer, UPS, camera, IP phone, iLO/iDRAC, hypervisor, Windows computer...) and the address of its management page; from SNMP and UPnP the models, serial numbers and firmware, a UPS's battery and replacement date, a printer's page count, a switch's VLANs and neighbours (LLDP, CDP), a router's own networks. |
 | Active Directory | `AuditAD.ps1` | Any domain account | The domain and its controllers, functional level, password policy, privileged groups (with nested members), users (last logon, password age, risky flags), computers and the end of support of their Windows, LAPS, group policies, Recycle Bin, Entra Connect. |
+| Device details | `AuditDevices.ps1` | A login per device | After the scan, reads each device a MOSE report module knows (iLO, iDRAC, Lenovo BMC/XClarity, Synology NAS, VMware ESXi/vCenter, Veeam; Hyper-V and SQL by hand) in depth with that module, in a PowerShell of its own, and adds its report section. See [Reading devices in depth](#reading-devices-in-depth). |
 | Servers and computers | `AuditInventory.ps1` | An administrator account of the computers | The Windows computers Active Directory used in the last 90 days, and those of the scan it doesn't know: model and serial number, processor, memory, disks (and their health) and free space, Windows and its support, its licence (type, activation, last 5 characters of the key), server roles, last update installed and last restart, user logged on, other members of the Administrators group, antivirus (and Defender's signatures), BitLocker, and the remote access, RMM, backup, database and UPS software in the services. For servers also the software installed (not Microsoft's: the business applications are among it), the SQL Server instances and their end of support, and a UPS on USB. |
 | Microsoft 365 | `AuditM365.ps1` | An administrator signs in, or a partner (CSP) account through GDAP | The tenant and its domains, licences (bought, assigned, free), users with their licences, MFA methods, last sign-in and roles, security defaults, Conditional Access, devices in Entra ID. |
 | Domains and e-mail | `AuditDomain.ps1` | Nothing | The registrar (RDAP, or WHOIS for `.be` and `.eu`), name servers, mail provider, SPF, DKIM, DMARC, the Microsoft 365 tenant and how its users sign in, and the website's certificate, HTTPS redirect, hosting and WordPress version. |
@@ -74,7 +81,7 @@ Each part also runs alone and shows its Markdown and findings, e.g. `.\AuditDoma
 
 | Option | Does |
 |---|---|
-| `-Skip Network,Microsoft365` | Leaves parts out: `Network`, `SpeedTest` (only the speed test), `ActiveDirectory`, `Inventory` (the servers and computers), `Microsoft365`, `Domains`. |
+| `-Skip Network,Microsoft365` | Leaves parts out: `Network`, `SpeedTest` (only the speed test), `ActiveDirectory`, `Inventory` (the servers and computers), `Devices` (reading iLO/iDRAC/NAS... in depth), `Microsoft365`, `Domains`. |
 | `-Subnet 192.0.2.0/24,192.0.2.10-50` | Scans these networks, ranges or addresses instead of this computer's. |
 | `-AddSubnet 10.0.20.0/24` | Scans these networks as well; the question after the scan is then not asked. |
 | `-SnmpCommunity <community>` | Tries this SNMP community after `public`, instead of asking for it. |
@@ -84,7 +91,8 @@ Each part also runs alone and shows its Markdown and findings, e.g. `.\AuditDoma
 | `-NonInteractive` | Asks nothing: skips Microsoft 365, whose sign-in needs someone, and reads the computers as the Windows user running the audit. |
 | `-ScanOtherNetworks` | After the scan, scans the other networks seen (those of at most 1024 addresses) instead of asking which ones. |
 | `-Microsoft365` | Signs in to Microsoft 365 without asking first, also with `-NonInteractive`. |
-| `-Gui` | Opens the audit window, filled in with the other options given. |
+| `-Gui` | Opens the audit window (the default with `-Audit`), filled in with the other options given. |
+| `-Console` | Runs the audit in the terminal instead of the window (`.\Start.ps1 -Audit -Console`). |
 
 ## Before you run it
 
