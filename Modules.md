@@ -13,6 +13,8 @@ Each module is a script that checks one kind of server and returns Markdown. A c
 | Microsoft Hyper-V | `hypervreport.ps1` | PowerShell remoting (WinRM 5985) | Hosts, volumes or Cluster Shared Volumes, VMs, virtual disks, checkpoints, Replica |
 | Veeam | `VeeamReport.ps1` | Veeam PowerShell, locally or over remoting | Licence, backup jobs, backup copy jobs, SureBackup |
 | Commvault Cloud / on-premises | `CommvaultCloud report.ps1` | Commvault REST API | Licences, protected items and SLA, job history |
+| Windows system | `windowsreport.ps1` | PowerShell remoting (WinRM 5985) | OS and build, update status (last KB, pending updates, reboot), disks, antivirus and firewall, last logons and local admins, installed software |
+| Linux system | `linuxreport.ps1` | SSH (TCP 22), Posh-SSH module | Distribution and kernel, update status (pending, last update, reboot), disks, firewall and security services, last logins and sudoers, installed packages |
 
 ## Notes per module
 
@@ -27,6 +29,10 @@ Each module is a script that checks one kind of server and returns Markdown. A c
 **Veeam**: runs where the Veeam PowerShell module is; when it is missing locally, the report runs on the backup server over PowerShell remoting.
 
 **Commvault Cloud**: register the weekly token renewal, see [[Configuring a client]].
+
+**Windows system**: the operating-system report of a Windows computer, read from inside Windows over PowerShell remoting, like Hyper-V. It runs as the account running the report unless another Windows account is given; an IP address (or a host outside the domain) needs a login and the address in this computer's TrustedHosts. On the target, PowerShell remoting must be enabled (`Enable-PSRemoting`). It only reads: no administrator rights beyond what the queries use, though the pending-update list and local-administrators list are fuller for an administrator. The login is kept in this computer's vault.
+
+**Linux system**: the operating-system report of a Linux host over SSH. It always needs an SSH login — a user name and password, or a user name and a private key file (the key path is asked in the configuration). The `Posh-SSH` module is installed for the current user if missing. It runs read-only commands; a few details (the firewall state, the full package list) need root or passwordless `sudo` and otherwise show "n/a". The login (and the key path, if any) is kept in this computer's vault.
 
 ## Heading titles
 

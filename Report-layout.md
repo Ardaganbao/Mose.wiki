@@ -1,12 +1,14 @@
 # Report layout
 
-The report title is `#`. By default the report has three `##` sections, each server in `###` titled `<Module> <server>`:
+The report title is `#`. By default the report has these `##` sections, each server in `###` titled `<Module> <server>`:
 
 | Section | Servers |
 |---|---|
 | Hardware | iLO, iDRAC, BMC |
+| Operating systems | Windows system, Linux system |
 | Virtualization and storage | VMware vCenter, Hyper-V, StorMagic |
 | Backup | Synology NAS, Veeam, Commvault |
+| Databases | SQL Server maintenance plans |
 
 A section with no server and no text is left out.
 
