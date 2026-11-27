@@ -13,6 +13,7 @@ The same scripts serve every client. Each computer that runs reports is configur
 | Install MOSE on a computer | [[Installation]] |
 | Enter the client, its servers and logins | [[Configuring a client]] |
 | Change the sections and titles of the report | [[Report layout]] |
+| Add a Red/Orange/Green action tracker to a report | [[Action tracker]] |
 | Run the report, or a quick sample of it | [[Running reports]] |
 | Know what each module checks and needs | [[Modules]] |
 | Audit a new client from nothing | [[IT audit]] |

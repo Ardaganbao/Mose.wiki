@@ -30,7 +30,7 @@ Report layout for Acme
 | `A` | Attach servers or subsections to a section. |
 | `M` | Move a section or a server before another one, or to the end. |
 | `T` | Change the title of a server or a section. Shows the current and default titles; Enter keeps it, `-` goes back to the default. |
-| `W` | Write the text of a section, shown under its title before its servers. Type it (a line with only `.` ends it) or edit it in Notepad. A section with text is shown even without servers, e.g. a Summary. |
+| `W` | Write the text of a section, shown under its title before its servers. Type it (a line with only `.` ends it) or edit it in Notepad. A section with text is shown even without servers, e.g. a Summary or an [[Action tracker]]. |
 | `H` | Hide or show a server. |
 | `X` | Remove a section; its servers stay, in its place. |
 | `R` | Report title. |

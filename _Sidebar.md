@@ -4,6 +4,7 @@
 - [[Installation]]
 - [[Configuring a client]]
 - [[Report layout]]
+- [[Action tracker]]
 - [[Running reports]]
 - [[Modules]]
 - [[IT audit]]

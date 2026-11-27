@@ -55,3 +55,5 @@ Some modules add graphs as ``` blocks with a name, e.g.:
 | `CommVaultJob` | Commvault | Jobs per status and day |
 
 They are drawn by the tool that displays the report; a plain Markdown viewer shows the table inside.
+
+A section's text can also hold a Red/Orange/Green follow-up table — see [[Action tracker]].
