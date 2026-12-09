@@ -2,13 +2,6 @@
 
 The IT audit documents a client from nothing, for example a new client: its network and devices, Active Directory, the Windows servers and computers, Microsoft 365 and Internet domains, with what to fix first and a first network diagram. It is independent of the monthly report: no configuration, no vault, nothing to enter beforehand.
 
-> The audit is on the `audit` branch until it is merged into `main`. To try it from there:
->
-> ```powershell
-> .\Start.ps1 -Version audit -UpdateOnly   # gets the Start.ps1 that knows -Audit
-> .\Start.ps1 -Version audit -Audit        # downloads the audit scripts and runs the audit
-> ```
-
 ## Run it
 
 Plug a computer with MOSE into the client's network, then:
